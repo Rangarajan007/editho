@@ -27,7 +27,18 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" || true
 
       - name: Download the offline voice model
-        run: bash tools/fetch_vosk_model.sh
+        continue-on-error: true   # without it the app simply uses the Android recogniser
+        run: |
+          set -e
+          M=vosk-model-small-en-us-0.15
+          D=clashcontroller/src/main/assets/model-en-us
+          curl -fL --retry 3 -o /tmp/model.zip "https://alphacephei.com/vosk/models/$M.zip"
+          unzip -q /tmp/model.zip -d /tmp/model
+          rm -rf "$D"
+          mkdir -p "$(dirname "$D")"
+          mv "/tmp/model/$M" "$D"
+          python3 -c 'import uuid; print(uuid.uuid4())' > "$D/uuid"
+          ls "$D"
 
       - name: Unit tests
         continue-on-error: true   # a test problem should not stop you getting the APK
