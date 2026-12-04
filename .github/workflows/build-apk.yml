@@ -16,10 +16,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Installs Gradle 8.11.1 and puts `gradle` on the PATH, so the project's own
+      # gradlew / gradle-wrapper.jar are not needed for this build.
       - uses: gradle/actions/setup-gradle@v4
-
-      - name: Make the Gradle wrapper executable
-        run: chmod +x gradlew
+        with:
+          gradle-version: "8.11.1"
 
       - name: Accept SDK licences and install the API 36 platform
         run: |
@@ -42,10 +43,10 @@ jobs:
 
       - name: Unit tests
         continue-on-error: true   # a test problem should not stop you getting the APK
-        run: ./gradlew :clashcontroller:testDebugUnitTest
+        run: gradle :clashcontroller:testDebugUnitTest
 
       - name: Build the debug APK
-        run: ./gradlew :app:assembleDebug
+        run: gradle :app:assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
